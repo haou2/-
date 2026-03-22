@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苹果动画游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background-color: #f0f0f0;
+            height: 100vh;
+            position: relative;
+        }
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+        .apple {
+            position: absolute;
+            width: 128px;
+            height: 128px;
+            background-image: url('苹果.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            bottom: 10%;
+            right: 0;
+            transform: translateX(50%);
+            z-index: 1000;
+            animation: appleMove 2.1s cubic-bezier(0.42, 0, 0.7, 0.8) forwards;
+        }
+        .character {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('人物.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .character.open-mouth {
+            background-image: url('人物张嘴.png');
+        }
+        @keyframes appleMove {
+            0% {
+                right: 0;
+                bottom: 10%;
+                transform: translateX(50%);
+            }
+            100% {
+                right: 50%;
+                bottom: 65%;
+                transform: translateX(50%);
+            }
+        }
+        @media screen and (max-width: 768px) {
+            .apple {
+                width: 96px;
+                height: 96px;
+            }
+            .apple-btn {
+                width: 144px;
+                height: 144px;
+            }
+        }
+        @media screen and (max-width: 480px) {
+            .apple {
+                width: 64px;
+                height: 64px;
+            }
+            .apple-btn {
+                width: 96px;
+                height: 96px;
+            }
+        }
+
+        /* 苹果按钮样式 */
+        .apple-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 192px;
+            height: 192px;
+            background-image: url('苹果.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            z-index: 2000;
+        }
+
+        .apple-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            transition: transform 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="character" id="character"></div>
+        <div class="character open-mouth" id="characterOpen" style="display: none;"></div>
+        <button id="addAppleBtn" class="apple-btn"></button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            const character = document.getElementById('character');
+            const characterOpen = document.getElementById('characterOpen');
+            const addAppleBtn = document.getElementById('addAppleBtn');
+            
+            // 苹果动画时长（秒）
+            const animationDuration = 2.1;
+            // 苹果运行到最后0.12秒时显示张嘴和播放音频
+            const showOpenMouthTime = 0.12;
+            
+            // 跟踪当前运行的苹果数量
+            let appleCount = 0;
+            
+            // 初始状态：显示人物，隐藏张嘴人物
+            character.style.display = 'block';
+            characterOpen.style.display = 'none';
+            
+            // 播放音频的函数
+            function playAudio() {
+                const audio = new Audio('na.MP3');
+                audio.play().catch(e => console.log('Audio play failed:', e));
+            }
+            
+            // 生成新苹果的函数
+            function createApple() {
+                // 增加苹果计数
+                appleCount++;
+                
+                // 创建新的苹果元素
+                const newApple = document.createElement('div');
+                newApple.className = 'apple';
+                container.appendChild(newApple);
+                
+                // 计算何时显示张嘴人物和播放音频（动画结束前0.12秒）
+                const openMouthDelay = (animationDuration - showOpenMouthTime) * 1000;
+                
+                // 启动定时器，在苹果运行到最后0.12秒时显示张嘴人物和播放音频
+                setTimeout(function() {
+                    // 切换到张嘴人物
+                    character.style.display = 'none';
+                    characterOpen.style.display = 'block';
+                    // 播放音频
+                    playAudio();
+                }, openMouthDelay);
+                
+                // 监听苹果动画结束
+                newApple.addEventListener('animationend', function() {
+                    // 隐藏苹果
+                    newApple.style.display = 'none';
+                    // 移除苹果元素
+                    setTimeout(function() {
+                        newApple.remove();
+                        // 减少苹果计数
+                        appleCount--;
+                        // 如果没有苹果了，显示人物图片
+                        if (appleCount === 0) {
+                            characterOpen.style.display = 'none';
+                            character.style.display = 'block';
+                        }
+                    }, 100);
+                });
+            }
+            
+            // 为按钮添加点击事件监听器
+            addAppleBtn.addEventListener('click', function() {
+                createApple();
+            });
+        });
+    </script>
+</body>
+</html>
